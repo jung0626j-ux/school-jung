@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>자리배치 프로그램</title>
+	<style>
+		body {
+			font-family: 'Noto Sans KR', Arial, sans-serif;
+			background: #f7f7f7;
+			margin: 0;
+			padding: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+		.classroom {
+			margin-top: 40px;
+			background: #fff;
+			border-radius: 16px;
+			box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+			padding: 32px 32px 24px 32px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+		.board {
+			width: 320px;
+			height: 40px;
+			background: #333;
+			color: #fff;
+			border-radius: 8px 8px 0 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.2em;
+			margin-bottom: 8px;
+		}
+		.desk {
+			width: 80px;
+			height: 32px;
+			background: #bdbdbd;
+			color: #222;
+			border-radius: 0 0 8px 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1em;
+			margin-bottom: 16px;
+		}
+		.seats {
+			display: grid;
+			grid-template-columns: repeat(5, 60px);
+			grid-template-rows: repeat(5, 60px);
+			gap: 12px;
+			margin-bottom: 24px;
+		}
+		.seat {
+			background: #e3f2fd;
+			border: 2px solid #90caf9;
+			border-radius: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.1em;
+			font-weight: 500;
+			transition: background 0.3s, border 0.3s;
+		}
+		.controls {
+			display: flex;
+			gap: 16px;
+			margin-bottom: 8px;
+		}
+		button {
+			padding: 10px 24px;
+			font-size: 1em;
+			border: none;
+			border-radius: 8px;
+			background: #1976d2;
+			color: #fff;
+			cursor: pointer;
+			box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+			transition: background 0.2s;
+		}
+		button:hover {
+			background: #1565c0;
+		}
+		.anim-message {
+			margin-top: 12px;
+			font-size: 1.1em;
+			color: #1976d2;
+			min-height: 28px;
+			font-weight: 500;
+			letter-spacing: 1px;
+		}
+		@keyframes blink {
+			0%, 100% { opacity: 1; }
+			50% { opacity: 0.3; }
+		}
+		.blinking {
+			animation: blink 1s infinite;
+		}
+	</style>
+</head>
+<body>
+	<div class="classroom">
+		<div class="board">칠판</div>
+		<div class="desk">교탁</div>
+		<div class="seats" id="seats"></div>
+		<div class="controls">
+			<button id="shuffleBtn">자리 바꿈</button>
+			<button id="resetBtn">리셋</button>
+		</div>
+		<div class="anim-message" id="animMessage"></div>
+	</div>
+	<script>
+		// 초기 자리 데이터
+		const initialSeats = [];
+		for(let i=1; i<=25; i++) initialSeats.push(i);
+		let seats = [...initialSeats];
+		let isShuffling = false;
+		let shuffleInterval = null;
+		let shuffleTimeout = null;
+
+		const seatsDiv = document.getElementById('seats');
+		const animMessage = document.getElementById('animMessage');
+		const shuffleBtn = document.getElementById('shuffleBtn');
+		const resetBtn = document.getElementById('resetBtn');
+
+		function renderSeats() {
+			seatsDiv.innerHTML = '';
+			seats.forEach((num, idx) => {
+				const seat = document.createElement('div');
+				seat.className = 'seat';
+				seat.textContent = num;
+				seatsDiv.appendChild(seat);
+			});
+		}
+
+		function startShuffle() {
+			if(isShuffling) return;
+			isShuffling = true;
+			shuffleBtn.disabled = true;
+			resetBtn.disabled = true;
+			animMessage.textContent = '자리를 바꾸고 있습니다...';
+			animMessage.classList.add('blinking');
+			shuffleInterval = setInterval(() => {
+				seats = shuffleArray(seats);
+				renderSeats();
+			}, 300);
+			shuffleTimeout = setTimeout(() => {
+				stopShuffle();
+			}, 5000);
+		}
+
+		function stopShuffle() {
+			clearInterval(shuffleInterval);
+			shuffleInterval = null;
+			isShuffling = false;
+			shuffleBtn.disabled = false;
+			resetBtn.disabled = false;
+			animMessage.textContent = '';
+			animMessage.classList.remove('blinking');
+		}
+
+		function resetSeats() {
+			if(isShuffling) {
+				clearInterval(shuffleInterval);
+				clearTimeout(shuffleTimeout);
+				isShuffling = false;
+			}
+			seats = [...initialSeats];
+			renderSeats();
+			animMessage.textContent = '';
+			animMessage.classList.remove('blinking');
+			shuffleBtn.disabled = false;
+			resetBtn.disabled = false;
+		}
+
+		function shuffleArray(array) {
+			let arr = [...array];
+			for(let i=arr.length-1; i>0; i--) {
+				const j = Math.floor(Math.random() * (i+1));
+				[arr[i], arr[j]] = [arr[j], arr[i]];
+			}
+			return arr;
+		}
+
+		shuffleBtn.addEventListener('click', startShuffle);
+		resetBtn.addEventListener('click', resetSeats);
+
+		// 최초 렌더링
+		renderSeats();
+	</script>
+</body>
+</html>
